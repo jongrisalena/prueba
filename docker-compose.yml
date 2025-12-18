@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: postgres_programacion_segura
+    environment:
+      POSTGRES_DB: programacion_segura_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: .
+    container_name: backend_programacion_segura
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./app:/app/app
+      - ./data:/app/data 
+    networks:
+      - app-network
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  #Servicio para escaneos de seguridad
+  security-scans:
+    build: .
+    container_name: security_scans_programacion_segura
+    working_dir: /workspace  # ← Cambiar working directory
+    command: >
+      bash -c "
+        echo ' Esperando a que el backend esté listo...' &&
+        sleep 15 &&
+        echo ' Ejecutando análisis de seguridad...' &&
+        if ! command -v bandit &> /dev/null; then
+          echo ' Instalando herramientas de escaneo...' &&
+          pip install --no-cache-dir bandit pip-audit semgrep
+        fi &&
+        echo ' Herramientas listas' &&
+        cd /workspace &&
+        bash scripts/run_scans.sh &&
+        echo ' Análisis completados' &&
+        echo ' Reportes generados:' &&
+        ls -lah /workspace/reports/ &&
+        tail -f /dev/null
+      "
+    volumes:
+      - .:/workspace              # ← Montar TODO el proyecto
+    networks:
+      - app-network
+    depends_on:
+      - backend
+    restart: "no"
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

@@ -1,0 +1,93 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+!.env.example
+.env.local
+.env.*.local
+*.db
+.pytest_cache/
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.pdb
+*.egg
+*.eggs
+*.env
+*.venv
+env/
+venv/
+build/
+dist/
+*.egg-info/
+
+# Jupyter Notebooks
+.ipynb_checkpoints
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Linux
+*~
+
+# Database
+*.db
+*.sqlite3
+database/*.db
+
+# Docker
+logs/
+*.log
+docker-compose.override.yml
+
+# Test outputs
+htmlcov/
+.coverage
+.tox/
+.nox/
+.pytest_cache/
+
+# Bandit
+bandit_report.json
+
+# Semgrep
+semgrep_report.json
+
+# Trivy
+trivy_report.json
+
+# Pip audit
+pip-audit.json
+
+# ZAP
+zap_report.json
+
+# Others
+*.bak
+*.tmp
+
+# Node
+node_modules/
+
+# databases
+database/
+
+# Reports generados automáticamente
+reports/*.json
+reports/*.txt
+reports/*.html
+!reports/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Database
+database/data.db
+database/*.db
